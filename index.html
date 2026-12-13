@@ -5,10 +5,51 @@
 @media(max-width:630px){.cards,.two,.sessions{grid-template-columns:1fr}.hero svg{display:none}.action{display:grid;grid-template-columns:45px 1fr;gap:0 12px}.action .icon{grid-row:span 2}.action b{font-size:17px}.grid{margin:12px 0}.map{grid-template-columns:repeat(6,1fr)}.bar{gap:2px}main{padding-top:17px}.question{font-size:16px}.choice{font-size:15px;padding:10px}.row button{padding:9px 11px}.brand small{font-size:12px}h2{font-size:25px}.hero{padding:23px 20px}button{font-size:15px}.card{padding:14px}.tag{font-size:12px}}
 .pair{display:grid;grid-template-columns:30% auto;gap:12px;padding:12px 0;border-top:1px solid #849b972e;overflow-wrap:anywhere}.heat{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:5px;text-align:center;align-items:center;font-size:14px}.heat button{padding:7px 1px;font-size:13px}.bars{height:134px;display:flex;align-items:end;gap:5px;margin:12px 0}.bars span{flex:1;background:#146858;color:white;text-align:center;border-radius:6px 6px 0 0}.dark{background:#102324;color:#ecf6f0}.dark :is(header,.card,details,button,input,select,dialog,.sessions label){background:#1b3535;color:#edf7f4;border-color:#44655c}.dark :is(.sub,small,footer){color:#c0d3ce}.dark :is(.link,.ey){color:#89dbc6}.dark .hero,.dark .go,.dark .map .done{background:#116352}.dark .sun,.dark .sel,.dark .active,.dark .choice strong{color:#113433}.dark .sun{background:#ffcf80}.dark .note{background:#504127}.dark button:hover{background:#3e7165}.dark .sun:hover{color:white}.dark .sel strong{color:white}.bar{padding-block:8px}nav{gap:2px}main{overflow-wrap:anywhere}.brand{white-space:nowrap}button{max-width:100%}.question{overflow-wrap:anywhere}.card{min-width:0}body:fullscreen{overflow:auto}#nav{max-width:100%}@media(max-width:850px){#nav{flex-wrap:wrap;overflow:visible}#nav button{font-size:13px;padding:7px 8px}.pair{font-size:14px}.heat{font-size:12px}.heat button{font-size:12px}.brand{font-size:21px}}</style>
 <header><div class="bar"><button class="brand" onclick="page('home')"><i><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><path d="M12 2a10 10 0 1 0 .01 0M16 7l-2 7-6 3 2-7z"/></svg></i>Β1 | Πυξίδα <small>Β1.1 Φιλολογικά</small></button><nav id="nav"></nav></div></header>
-<main id="app">Φόρτωση ερωτήσεων…</main><footer>Ανεξάρτητο βοήθημα προετοιμασίας • Β1.1 Φιλολογικά • Έκδοση 2.0 β<br>Βάση μελέτης το ενιαίο τεύχος ΙΤΥΕ «Διόφαντος» και ΙΕΠ, Φεβρουάριος 2026. Οι παραπομπές αφορούν τις σελίδες του τεύχους. Τα θέματα δεν είναι επίσημα.<div id="storage"></div></footer>
+<main id="app">Φόρτωση ερωτήσεων…</main><footer>Ανεξάρτητο βοήθημα προετοιμασίας • Β1.1 Φιλολογικά • Έκδοση 2.1 β<br>Βάση μελέτης το ενιαίο τεύχος ΙΤΥΕ «Διόφαντος» και ΙΕΠ, Φεβρουάριος 2026. Οι παραπομπές αφορούν τις σελίδες του τεύχους. Τα θέματα δεν είναι επίσημα.<div id="storage"></div><button class="plain" onclick="page('opts')">Στατιστικά χρήσης με GoatCounter · Ρυθμίσεις</button></footer>
 <dialog id="pop"><div id="message"></div><div class="row gap"><button onclick="pop.close()">Επιστροφή</button><button class="go" id="yes">Συνέχεια</button></div></dialog>
 <script>
 (async()=>{
+const gcKey='pyxida-b1-analytics-off'
+function allowed(){try{return localStorage.getItem(gcKey)!=='1' && localStorage.getItem('skipgc')!=='t' && !navigator.globalPrivacyControl && navigator.doNotTrack!=='1'}catch{return false}}
+const queue=[]
+let ready=false
+function sendMetric(hit){
+ if(!allowed()||!navigator.onLine||location.origin!=='https://earetos.github.io')return
+ if(!ready){if(queue.length<32)queue.push(hit);return}
+ try{window.goatcounter.count(hit)}catch{}
+}
+function metric(path,title){sendMetric({event:true,path,title,referrer:''})}
+function sessionMetric(kind,n){
+ if(Number.isInteger(n)&&n>=1&&n<=12)metric(kind+'-'+String(n).padStart(2,'0'),(kind==='study'?'Μελέτη':'Εξάσκηση')+' · Συνεδρία '+n)
+}
+function enableStats(){
+ if(!allowed()||location.origin!=='https://earetos.github.io'||!location.pathname.startsWith('/pyxida-b1/')||!navigator.onLine)return
+ window.goatcounter={no_onload:true,no_events:true}
+ const script=document.createElement('script')
+ script.dataset.goatcounter='https://earetos.goatcounter.com/count'
+ script.async=true
+ script.referrerPolicy='no-referrer'
+ script.src='https://gc.zgo.at/count.js'
+ script.onload=()=>{
+  const gc=window.goatcounter, get=gc.get_data
+  if(typeof get!=='function')return
+  gc.get_data=vars=>{const data=get(vars);delete data.q;return data}
+  const visit=()=>{
+   if(document.visibilityState!=='visible'||ready)return
+   document.removeEventListener('visibilitychange',visit)
+   ready=true
+   let referrer=''
+   try{const u=new URL(document.referrer);if(u.origin!==location.origin&&/^https?:$/.test(u.protocol))referrer=u.origin}catch{}
+   sendMetric({path:'/pyxida-b1/',referrer})
+   queue.splice(0).forEach(sendMetric)
+  }
+  document.addEventListener('visibilitychange',visit);visit()
+ }
+ document.head.append(script)
+}
+window.toggleStats=()=>{try{if(allowed())localStorage.setItem(gcKey,'1');else localStorage.removeItem(gcKey);location.reload()}catch{alert('Η τοπική αποθήκευση είναι απενεργοποιημένη.')}}
+enableStats()
+
 const [G,{LESS,THEORY,PAIRS,SETS},...sets]=await Promise.all(['glossary','study',...Array.from({length:12},(_,i)=>'session_'+String(i+1).padStart(2,'0'))].map(async n=>(await fetch('./data/'+n+'.json')).json()));const Q=sets.flat();
 const $=id=>document.getElementById(id),app=$('app'),dict=Object.fromEntries(Q.map(q=>[q.id,q])),topics=Array.from({length:12},(_,i)=>Q.find(q=>q.session===i+1).topic),types={knowledge:'Γνώσεις',true_false:'Σωστό ή λάθος',combination:'Συνδυασμοί',short_scenario:'Σύντομα σενάρια',extended_scenario:'Σύνθετα σενάρια',conceptual_discrimination:'Διάκριση εννοιών'},diff=['','Εύκολη','Μέτρια','Δύσκολη','Πολύ δύσκολη'],localStorageSafe=k=>{try{return localStorage.getItem(k)}catch{return null}},pid=Number(localStorageSafe('compassPid'))||0,key='meletiB11v1'+(pid?'_'+pid:''),defaultState=()=>({fav:[],stats:{},history:[],run:null}),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),pct=(n,d)=>d?Math.round(n*100/d):0;
 let S=defaultState(),r,view,review=false
@@ -19,7 +60,12 @@ const button=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>
 function ask(msg,fn,title='Συνέχεια'){$('message').textContent=msg;$('yes').textContent=title;$('yes').onclick=()=>{$('pop').close();fn()};$('pop').showModal()}
 function pool(m){return Q.filter(q=>m==='wrong'?S.stats[q.id]?.last===false:m==='fav'?S.fav.includes(q.id):true)}
 function resume(){return S.run?'<div class="card row gap"><div><b>'+S.run.name+' σε εξέλιξη</b><br><small>'+Object.keys(S.run.ans).length+' απαντήσεις · '+(S.run.end?'Το χρονόμετρο συνεχίζει να μετρά.':'Η θέση σας έχει αποθηκευτεί.')+'</small></div>'+button('Συνέχεια →','resumeRun()','go')+'</div>':''}
-function page(v){view=v;review=false;window.scrollTo(0,0);$('nav').innerHTML=Object.entries({home:'Αρχική',exam:'Εξέταση',practice:'Εξάσκηση',gloss:'Λεξικό',stats:'Πρόοδος',more:'Μελέτη',opts:'Ρυθμίσεις'}).map(([k,t])=>go(k,t,k===v?'active':'')).join('')
+function page(v){
+if(v!==view){
+ const labels={gloss:'Λεξικό',cards:'Κάρτες μνήμης',diffs:'Συχνές συγχύσεις',find:'Αναζήτηση θεμάτων',stats:'Πρόοδος'}
+ if(Object.hasOwn(labels,v))metric('open-'+v,labels[v])
+}
+view=v;review=false;window.scrollTo(0,0);$('nav').innerHTML=Object.entries({home:'Αρχική',exam:'Εξέταση',practice:'Εξάσκηση',gloss:'Λεξικό',stats:'Πρόοδος',more:'Μελέτη',opts:'Ρυθμίσεις'}).map(([k,t])=>go(k,t,k===v?'active':'')).join('')
 if(v==='home'){let seen=Object.keys(S.stats).length
 app.innerHTML=resume()+'<section class="hero"><svg viewBox="0 0 340 240" fill="none"><circle cx="184" cy="115" r="104" fill="#215650"/><circle cx="262" cy="61" r="33" fill="#ffce80"/><g stroke="#bce3d0" stroke-width="2.5" stroke-linejoin="round"><path d="M40 64L40 186Q115 169 170 211Q226 169 300 186V64L170 101Z" fill="#103f3b"/><path d="M54 46Q115 40 170 91Q219 44 286 46V172Q220 161 170 203Q119 161 54 172Z" fill="#f1eedb"/><path d="M170 91V203" stroke="#36756b"/><path d="M78 83Q117 83 150 111M78 104Q117 104 150 132M78 125Q117 125 150 153M190 111Q222 83 262 83M190 132Q222 104 262 104M190 153Q222 125 262 125" stroke="#70948a"/><path d="M226 55v64l12-13 12 5V48" fill="#d7814c" stroke="none"/></g></svg><div><div class="ey">Β1.1   /   ΠΙΣΤΟΠΟΙΗΣΗ ΤΠΕ</div><h1>Προετοιμασία εξετάσεων</h1><p>Διάλεξε 42 από τα 48 θέματα. Για την επιτυχία σου χρειάζονται τουλάχιστον 25 σωστές απαντήσεις.</p>'+go('exam','Νέα προσομοίωση   →','sun')+'</div></section><div class="cards">'+card(0,'practice','Εξάσκηση','12 συνεδρίες · 1.212 ερωτήσεις')+card(1,'wrong','Επανάληψη λαθών',pool('wrong').length+' προς επανάληψη')+card(2,'fav','Αγαπημένα',S.fav.length+' αποθηκευμένα θέματα')+'</div><section class="card"><div class="row"><h3>Κάλυψη ύλης</h3>'+go('stats','Αναλυτική πρόοδος →','plain link')+'</div><b>'+seen+' / 1.212</b> ερωτήσεις απαντήθηκαν'+track(seen,1200)+'<small>48 ερωτήσεις του πιλοτικού διαγωνίσματος, 12 νέα πρωτότυπα σενάρια και 1.152 ασκήσεις από 228 περιπτώσεις σε 57 θεματικές ομάδες. Οι νέες ασκήσεις περιλαμβάνουν παραλλαγές και βρίσκονται υπό παιδαγωγικό έλεγχο.</small></section>'}
 else if(v==='exam')app.innerHTML=resume()+'<h2>Προσομοίωση εξέτασης</h2><section class="card"><div class="ey">48 ΘΕΜΑΤΑ  /  42 ΑΠΑΝΤΗΣΕΙΣ</div><p>Κάθε σωστή απάντηση δίνει μία μονάδα. Δεν υπάρχει αρνητική βαθμολόγηση. Άφησε έξι κενές και επίλεξε «Υποβολή» για να δεις τις λύσεις.</p><div class="two"><label>Σύνολο θεμάτων<select id="bank"><option value="all">Μικτό διαγώνισμα από την τράπεζα</option><option value="pilot">Πιλοτικό 01 • αρχική σειρά</option><option value="new">Μόνο θέματα εκτός πιλοτικού</option>'+Array.from({length:25},(_,i)=>'<option value="set'+i+'">Σταθερό διαγώνισμα '+String(i+1).padStart(2,'0')+'</option>').join('')+'</select></label><label>Χρόνος σε λεπτά (προαιρετικός)<input class="wide" type="number" min="1" max="600" id="mins" placeholder="Χωρίς όριο"></label></div><p class="sub">Αν ορίσεις χρόνο, στη λήξη υποβάλλονται αυτόματα οι επιλογές σου. Με λιγότερες από 42 απαντήσεις η προσπάθεια σημειώνεται ως ημιτελής.</p>'+button('Έναρξη εξέτασης','exam()','go')+'</section>'
@@ -36,7 +82,13 @@ function pick(a,n){let rest=shuffle(a),out=[];while(out.length<n&&rest.length){l
 function exam(){let b=$('bank').value,m=$('mins');if(!m.reportValidity())return;if(b.startsWith('set')){let i=+b.slice(3);return start(SETS[i].map(id=>dict[id]),true,false,+m.value,true,'Διαγώνισμα '+(i+1))}let rows=b==='pilot'?Q.filter(q=>q.number).sort((a,b)=>a.number-b.number):shuffle([4,4,5,4,3,5,4,4,7,3,4,1].flatMap((n,i)=>pick(Q.filter(q=>q.session===i+1&&(b==='all'||!q.number)),n)))
 start(rows,true,false,+m.value,b==='pilot')}
 function practice(){let a=available();if(!a.length)return alert('Δεν βρέθηκαν ερωτήσεις. Άλλαξε τα φίλτρα.');if(!$('how').reportValidity()||!+$('how').value)return;start(pick(a,+$('how').value),false,$('feed').value==='1',0,false)}
-function start(rows,exam,instant,m,pilot,title){let fn=()=>{S.run={name:title|| (pilot?'Πιλοτικό 01':exam?'Προσομοίωση':'Εξάσκηση'),ids:rows.map(q=>q.id),orders:rows.map(q=>(pilot||!q.shuffle_options?q.options:shuffle(q.options)).map(o=>o.id)),i:0,ans:{},flags:[],exam,instant,started:Date.now(),end:m?Date.now()+m*60000:0};save();resumeRun()};if(S.run)ask('Υπάρχει προσπάθεια σε εξέλιξη. Να αντικατασταθεί από τη νέα;',fn,'Νέα προσπάθεια');else fn()}
+function start(rows,exam,instant,m,pilot,title){let fn=()=>{S.run={name:title|| (pilot?'Πιλοτικό 01':exam?'Προσομοίωση':'Εξάσκηση'),ids:rows.map(q=>q.id),orders:rows.map(q=>(pilot||!q.shuffle_options?q.options:shuffle(q.options)).map(o=>o.id)),i:0,ans:{},flags:[],exam,instant,started:Date.now(),end:m?Date.now()+m*60000:0};save();resumeRun()
+if(exam)metric('exam-start','Έναρξη προσομοίωσης')
+else{
+ metric('practice-start','Έναρξη εξάσκησης')
+ for(const n of new Set(rows.map(q=>q.session)))sessionMetric('practice',n)
+}
+};if(S.run)ask('Υπάρχει προσπάθεια σε εξέλιξη. Να αντικατασταθεί από τη νέα;',fn,'Νέα προσπάθεια');else fn()}
 function resumeRun(){r=S.run;review=false;view='run';render()}
 const total=()=>Object.keys(r.ans).length,right=id=>r.ans[id]===dict[id].correct_answer
 function jump(i){r.i=i;if(!review)save();render()}
@@ -50,7 +102,12 @@ app.innerHTML='<div class="row"><b>'+r.name+(review?' • Ανασκόπηση':
 function submitTest(){if(r.exam&&total()!==42)return alert('Χρειάζονται ακόμη '+(42-total())+' απαντήσεις για υποβολή.');if(!total())return alert('Απάντησε πρώτα σε ένα θέμα.');ask('Να ολοκληρωθεί η προσπάθεια με '+total()+' απαντήσεις και '+(r.ids.length-total())+' παραλείψεις;',()=>finish(false),'Υποβολή')}
 function tick(){if(!S.run)return;let left=S.run.end?S.run.end-Date.now():Date.now()-S.run.started;if(S.run.end&&left<=0){$('pop').close();r=S.run;finish(true);return}if($('clock')&&!review)$('clock').textContent=(r.end?'Απομένουν ':'Χρόνος ')+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0')}
 setInterval(tick,1000)
-function finish(expired){r.finished=Date.now();r.expired=expired;r.score=r.ids.filter(right).length;for(let id of Object.keys(r.ans)){let t=S.stats[id]??={n:0,ok:0};t.n++;t.last=right(id);if(t.last)t.ok++}S.history.unshift(r);S.history=S.history.slice(0,60);S.run=null;save();results()}
+function finish(expired){
+if(r.exam){
+ if(total()===42)metric('exam-complete','Ολοκλήρωση προσομοίωσης')
+ else if(expired)metric('exam-timeout','Λήξη χρόνου με ημιτελή προσπάθεια')
+}
+r.finished=Date.now();r.expired=expired;r.score=r.ids.filter(right).length;for(let id of Object.keys(r.ans)){let t=S.stats[id]??={n:0,ok:0};t.n++;t.last=right(id);if(t.last)t.ok++}S.history.unshift(r);S.history=S.history.slice(0,60);S.run=null;save();results()}
 function results(){review=true;view='results';window.scrollTo(0,0);let n=r.exam?42:total(),miss=r.ids.filter(id=>r.ans[id]&&!right(id));app.innerHTML='<section class="hero"><div><div class="ey">'+r.name+' · '+(r.expired?'Λήξη χρόνου':'Αποτελέσματα')+'</div><h1>'+r.score+' / '+n+' σωστές</h1><p>'+(r.exam?total()<42?'Ημιτελής προσπάθεια':r.score>=25?'Επιτυχία':'Κάτω από το όριο επιτυχίας':'Επίδοση στις απαντημένες ερωτήσεις')+' · '+miss.length+' λάθη · '+(r.ids.length-total())+' παραλείψεις</p>'+button('Όλες οι λύσεις','jump(0)','sun')+'</div></section><div class="card gap"><h3>Ανασκόπηση απαντήσεων</h3><div class="map">'+r.ids.map((id,i)=>button(i+1,'jump('+i+')',r.ans[id]?right(id)?'good':'bad':'')).join('')+'</div><small>Πράσινο για σωστή απάντηση, κόκκινο για λάθος, λευκό για παράλειψη.</small></div>'+go('home','Αρχική','go')+' '+go('stats','Πρόοδος')}
 function lookup(){const clean=t=>t.toLocaleLowerCase('el').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');let a=G.filter(g=>clean(g.join(' ')).includes(clean($('search').value)));$('hits').innerHTML='<small>'+a.length+' λήμματα</small>'+a.map(([k,n,t,d,h,p])=>'<details><summary><b class="link">'+esc(k)+'</b> · '+esc(n)+'</summary><p>'+esc(d)+'</p>'+(h?'<p>'+esc(h)+'</p>':'')+'<p class="sub">'+esc(t)+' · σ. '+p+'</p></details>').join('')}
 function stats(){let rows=Q.filter(q=>S.stats[q.id]),sum=a=>a.reduce(([n,b],q)=>[n+S.stats[q.id].n,b+S.stats[q.id].ok],[0,0]),[n,b]=sum(rows)
@@ -65,7 +122,7 @@ function more(){app.innerHTML='<h2>Εργαλεία μελέτης</h2><div clas
 function quick(n,f=false){let a=f?Q.filter(q=>!S.seen?.[q.id]&&!S.stats[q.id]):Q;if(!a.length)return alert('Έχεις δει όλα τα θέματα.');start(pick(a,n),false,true,0,false)}
 function note(n){return '<div class="card gap"><h3>'+n+'η • '+topics[n-1]+'</h3><p>'+THEORY[n-1]+'</p>'+LESS.filter(x=>x.s===n).map(x=>'<details><summary><b>'+x.t+'</b> · σ. '+x.p+'</summary>'+x.a.map(([l,c,e])=>'<p><b>'+esc(l)+'</b> · '+esc(e)+'<br><small>'+esc(c)+'</small></p>').join('')+'</details>').join('')+button('Εξάσκηση στη συνεδρία','filterSession('+n+',0)','go gap')+'</div>'}
 function filterSession(n,d){page('practice');document.querySelectorAll('.sc').forEach(x=>x.checked=+x.value===n);$('di').value=d||'';available()}
-function notes(n=1){app.innerHTML='<h2>Σημειώσεις μελέτης</h2><select class="wide" onchange="notes(+this.value)">'+topics.map((t,i)=>'<option '+(i+1===n?'selected':'')+' value="'+(i+1)+'">'+(i+1)+'. '+t+'</option>').join('')+'</select>'+note(n)}
+function notes(n=1){sessionMetric('study',n);app.innerHTML='<h2>Σημειώσεις μελέτης</h2><select class="wide" onchange="notes(+this.value)">'+topics.map((t,i)=>'<option '+(i+1===n?'selected':'')+' value="'+(i+1)+'">'+(i+1)+'. '+t+'</option>').join('')+'</select>'+note(n)}
 function related(){let q=dict[r.ids[r.i]];$('read').innerHTML=note(q.session);$('read').scrollIntoView()}
 function diffs(){app.innerHTML='<h2>Συχνές συγχύσεις</h2>'+PAIRS.map(([name,items])=>'<section class="card gap"><h3>'+name+'</h3>'+items.map(([t,d])=>'<div class="pair"><b>'+t+'</b><span>'+d+'</span></div>').join('')+'</section>').join('')}
 let deck=[],ci=0,mode=0
@@ -77,7 +134,7 @@ function find(issues=false){app.innerHTML='<h2>'+(issues?'Θέματα προς 
 function searchQs(){let clean=t=>t.toLocaleLowerCase('el').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ'),t=clean($('query').value),qs=Q.filter(q=>(view!=='issues'||S.issues?.includes(q.id))&&clean([q.id,q.scenario,q.question,...q.statements,q.subtopic,...q.options.map(o=>o.text)].join(' ')).includes(t));$('list').innerHTML='<p class="sub">'+qs.length+' θέματα</p>'+qs.map(q=>'<details><summary><b>'+q.id+'</b> · '+esc(q.subtopic)+'</summary><p>'+esc(q.scenario)+'</p><p>'+esc(q.question)+'</p>'+q.statements.map((s,i)=>'<p>'+('αβγδε'[i])+') '+esc(s)+'</p>').join('')+q.options.map(o=>'<p>'+o.id+'. '+esc(o.text)+'</p>').join('')+'<details><summary>Λύση</summary>'+q.options.map(o=>'<p><b>'+o.id+(o.id===q.correct_answer?' ✓':'')+'</b> '+esc(q.option_feedback[o.id])+'</p>').join('')+'</details>'+button(S.issues?.includes(q.id)?'Αφαίρεση επισήμανσης':'Επισήμανση για έλεγχο',"issue('"+q.id+"')")+'</details>').join('')}
 function issue(id){S.issues??=[];S.issues=S.issues.includes(id)?S.issues.filter(k=>k!==id):[...S.issues,id];save();if($('query'))searchQs();else render(false)}
 function sure(n){r.cert??={};r.cert[r.ids[r.i]]=n;save();render(false)}
-function opts(){let profiles=JSON.parse(localStorageSafe('compassProfiles')||'["Αρχικό"]');app.innerHTML='<h2>Ρυθμίσεις</h2><section class="card"><h3>Εμφάνιση</h3><div class="row">'+button('Φωτεινή / Σκοτεινή','theme()')+button('Α−','scale(-1)')+button('Α+','scale(1)')+button('Πλήρης οθόνη','full()')+'</div></section><section class="card gap"><h3>Τοπικό προφίλ</h3><p>Κάθε προφίλ έχει ξεχωριστή πρόοδο στην ίδια συσκευή. Το αρχικό διατηρεί τα δεδομένα της πρώτης έκδοσης. Τα προφίλ δεν προστατεύονται με κωδικό.</p><select class="wide" onchange="profile(+this.value)">'+profiles.map((x,i)=>'<option value="'+i+'" '+(i===pid?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><div class="row gap"><input id="pname" maxlength="28" placeholder="Όνομα προφίλ">'+button('Προσθήκη','profile(-1)','go')+'</div>'+go('stats','Μεταφορά προόδου →','plain link')+'</section><p>Συντομεύσεις σε θέματα • A–F ή 1–6 για επιλογή, βέλη για πλοήγηση, F11 για πλήρη οθόνη όπου υποστηρίζεται.</p>'}
+function opts(){let profiles=JSON.parse(localStorageSafe('compassProfiles')||'["Αρχικό"]');app.innerHTML='<h2>Ρυθμίσεις</h2><section class="card gap"><h3>Στατιστικά χρήσης</h3><p>Το GoatCounter μετρά επισκέψεις και χρήση εργαλείων και συνεδριών. Δεν στέλνουμε ονόματα προφίλ, αναζητήσεις, απαντήσεις ή βαθμούς. Η επιλογή ισχύει για όλα τα προφίλ σε αυτό το πρόγραμμα περιήγησης. Η αλλαγή ανανεώνει τη σελίδα.</p><p><a style="color:inherit" href="https://www.goatcounter.com/privacy" target="_blank" rel="noopener noreferrer">Πολιτική απορρήτου του GoatCounter</a></p>'+(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||localStorageSafe('skipgc')==='t'?'Η καταγραφή έχει αποκλειστεί από το πρόγραμμα περιήγησης ή το GoatCounter.':button(allowed()?'Απενεργοποίηση στατιστικών':'Ενεργοποίηση στατιστικών','toggleStats()'))+'</section><section class="card"><h3>Εμφάνιση</h3><div class="row">'+button('Φωτεινή / Σκοτεινή','theme()')+button('Α−','scale(-1)')+button('Α+','scale(1)')+button('Πλήρης οθόνη','full()')+'</div></section><section class="card gap"><h3>Τοπικό προφίλ</h3><p>Κάθε προφίλ έχει ξεχωριστή πρόοδο στην ίδια συσκευή. Το αρχικό διατηρεί τα δεδομένα της πρώτης έκδοσης. Τα προφίλ δεν προστατεύονται με κωδικό.</p><select class="wide" onchange="profile(+this.value)">'+profiles.map((x,i)=>'<option value="'+i+'" '+(i===pid?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><div class="row gap"><input id="pname" maxlength="28" placeholder="Όνομα προφίλ">'+button('Προσθήκη','profile(-1)','go')+'</div>'+go('stats','Μεταφορά προόδου →','plain link')+'</section><p>Συντομεύσεις σε θέματα • A–F ή 1–6 για επιλογή, βέλη για πλοήγηση, F11 για πλήρη οθόνη όπου υποστηρίζεται.</p>'}
 function profile(i){try{if(i<0){let a=JSON.parse(localStorage.getItem('compassProfiles')||'["Αρχικό"]'),n=$('pname').value.trim();if(!n||a.includes(n))return alert('Δώσε νέο όνομα.');a.push(n);localStorage.setItem('compassProfiles',JSON.stringify(a));i=a.length-1}localStorage.setItem('compassPid',i);location.reload()}catch{alert('Η τοπική αποθήκευση δεν είναι διαθέσιμη.')}}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>alert('Η πλήρης οθόνη δεν επιτρέπεται εδώ.'));else alert('Δεν υποστηρίζεται σε αυτή τη συσκευή.')}
 function theme(){S.dark=!S.dark;scale(0)}
